@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Manufacturer-published COA record",
+  "description": "Schema for each item in coa-index.json. Source types are deliberately restricted until independent evidence is reviewed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "product_name",
+    "lot_id",
+    "report_number",
+    "report_source",
+    "ms_reported_label",
+    "ms_reported_text",
+    "labeled_amount_mg",
+    "net_content_mg",
+    "ms_reference_mass_da",
+    "ms_observed_mz",
+    "hplc_peak_area_pct",
+    "manufacture_date",
+    "test_date",
+    "retest_date",
+    "expiry_date",
+    "source_updated_at",
+    "updated_at",
+    "source_type",
+    "official_record_url",
+    "pdf_url",
+    "status"
+  ],
+  "properties": {
+    "report_number": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "expiry_date": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "product_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ms_reported_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ms_reported_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "labeled_amount_mg": {
+      "type": "number",
+      "minimum": 0
+    },
+    "net_content_mg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ms_reference_mass_da": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "ms_observed_mz": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "hplc_peak_area_pct": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "manufacture_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "test_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "retest_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "source_updated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": [
+        "manufacturer-published"
+      ]
+    },
+    "official_record_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "pdf_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "within_reported_expiry_period",
+        "expired",
+        "within_reported_retest_period",
+        "retest_due",
+        "not_reported"
+      ]
+    }
+  }
+}

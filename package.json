@@ -1,0 +1,12 @@
+{
+  "name": "seqline-public-coa-records",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "update": "node scripts/coa-index.mjs update",
+    "check": "node scripts/coa-index.mjs check",
+    "check:live": "node scripts/coa-index.mjs live",
+    "test": "node --test"
+  }
+}
