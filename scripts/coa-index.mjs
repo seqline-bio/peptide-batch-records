@@ -15,6 +15,21 @@ const decode = (value) => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"')
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
 const plain = (value) => decode(value.replace(/<[^>]+>/g, '')).trim();
 
+export function reportTests(html) {
+  const tables = [...html.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)]
+    .map((match) => tableRows(match[1]));
+  const table = tables.find((rows) => JSON.stringify(rows[0]) === JSON.stringify(['Test item', 'Acceptance criteria', 'Reported result']));
+  if (!table) return [];
+  assert(table.length > 1, 'Empty reported-results table');
+  const items = new Set();
+  return table.slice(1).map((row) => {
+    assert(row.length === 3 && row.every(Boolean), 'Incomplete reported-results row');
+    assert(!items.has(row[0]), `Duplicate test item: ${row[0]}`);
+    items.add(row[0]);
+    return { test_item: row[0], acceptance_criteria: row[1], reported_result: row[2] };
+  });
+}
+
 export function documents(html) {
   return [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .flatMap((match) => {
@@ -81,10 +96,18 @@ export function parseRecord(html, url, date = day()) {
   const contentText = contentRow?.at(-1);
   const content = contentText == null ? null : /^(\d+(?:\.\d+)?)\s*mg$/.exec(contentText);
   assert(contentText == null || content, `Unrecognized actual content: ${url}`);
+  const tests = reportTests(html);
+  assert(!facts['Report number'] || tests.length, `Missing reported-results table: ${url}`);
   return {
     product_name: facts.Product,
     lot_id: facts['Lot reference'],
     report_number: facts['Report number'] || null,
+    manufacturer_product_name: facts['Manufacturer product name'] || null,
+    cas_or_composition: facts['CAS / composition'] || facts.CAS || null,
+    packaging: facts.Packaging || null,
+    standard: facts.Standard || null,
+    presentation_revision: facts['Presentation revision'] || null,
+    report_tests: tests,
     labeled_amount_mg: Number(amount[1]),
     net_content_mg: content ? Number(content[1]) : null,
     hplc_peak_area_pct: Number(purity.slice(0, -1)),
@@ -108,8 +131,20 @@ export function parseRecord(html, url, date = day()) {
 
 export function csv(records) {
   const fields = Object.keys(records[0]);
-  const cell = (v) => v == null ? '' : /[",\r\n]/.test(String(v)) ? `"${String(v).replaceAll('"', '""')}"` : String(v);
+  const cell = (v) => {
+    if (v == null) return '';
+    const value = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+  };
   return [fields.join(','), ...records.map((r) => fields.map((f) => cell(r[f])).join(','))].join('\n') + '\n';
+}
+
+export function testsCsv(records) {
+  return csv(records.flatMap((record) => record.report_tests.map((test) => ({
+    lot_id: record.lot_id, report_number: record.report_number,
+    ...test, standard: record.standard, official_record_url: record.official_record_url,
+    pdf_url: record.pdf_url, updated_at: record.updated_at,
+  }))));
 }
 
 async function get(url, pdf = false) {
@@ -148,7 +183,7 @@ export function validate(records, schema, date = day()) {
     assert.deepEqual(Object.keys(r).sort(), Object.keys(schema.properties).sort(), 'Unknown or missing fields');
     for (const [field, rule] of Object.entries(schema.properties)) {
       const value = r[field];
-      const type = value === null ? 'null' : typeof value;
+      const type = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
       assert([rule.type].flat().includes(type), `${field}: invalid type`);
       if (value === null) continue;
       if (rule.enum) assert(rule.enum.includes(value), `${field}: invalid enum`);
@@ -159,10 +194,20 @@ export function validate(records, schema, date = day()) {
         assert(/^\d{4}-\d{2}-\d{2}$/.test(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value, `${field}: invalid date`);
       }
       if (rule.format === 'uri') assert.equal(new URL(value).protocol, 'https:', `${field}: invalid HTTPS URL`);
+      if (rule.type === 'array') {
+        const items = new Set();
+        for (const item of value) {
+          assert.deepEqual(Object.keys(item).sort(), rule.items.required.slice().sort(), `${field}: invalid item fields`);
+          for (const key of rule.items.required) assert(typeof item[key] === 'string' && item[key].trim(), `${field}.${key}: empty or invalid`);
+          assert(!items.has(item.test_item), `Duplicate test item: ${item.test_item}`);
+          items.add(item.test_item);
+        }
+      }
     }
     checkRecordUrl(r.official_record_url);
     assert(!lots.has(r.lot_id), `Duplicate lot: ${r.lot_id}`);
     lots.add(r.lot_id);
+    assert(!r.report_number || r.report_tests.length, `Missing report tests: ${r.lot_id}`);
     assert.equal(r.status, statusAt(r.retest_date, date, r.expiry_date), `Stale status: ${r.lot_id}; run npm run update`);
   }
 }
@@ -177,6 +222,7 @@ async function main() {
   if (mode === 'check') {
     validate(old, schema, date);
     assert.equal(await read('data/coa-index.csv'), csv(old), 'CSV/JSON mismatch');
+    assert.equal(await read('data/coa-tests.csv'), testsCsv(old), 'Test CSV/JSON mismatch');
     const manifest = JSON.parse(await read('data/source-manifest.json'));
     assert.equal(manifest.record_count, old.length, 'Manifest count mismatch');
     assert((await read('CHANGELOG.md')).includes(`COA snapshot ${manifest.snapshot_updated}`), 'Missing changelog entry');
@@ -202,6 +248,7 @@ async function main() {
   await save('CHANGELOG.md', changelog.replace(/^# Changelog\r?\n\r?\n/, '# Changelog\n\n' + entry));
   await save('data/coa-index.json', json(records));
   await save('data/coa-index.csv', csv(records));
+  await save('data/coa-tests.csv', testsCsv(records));
   await save('data/source-manifest.json', json({ library_url: libraryUrl, snapshot_updated: date, record_count: records.length, scope: 'Record pages linked in the public COA library at snapshot time; not inventory or historical completeness.' }));
   console.log(`Updated ${records.length} records and CHANGELOG.md.`);
 }

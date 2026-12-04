@@ -25,15 +25,27 @@
     "source_type",
     "official_record_url",
     "pdf_url",
-    "status"
+    "status",
+    "manufacturer_product_name",
+    "cas_or_composition",
+    "packaging",
+    "standard",
+    "presentation_revision",
+    "report_tests"
   ],
   "properties": {
     "report_number": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1
     },
     "expiry_date": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date"
     },
     "product_name": {
@@ -141,6 +153,67 @@
         "retest_due",
         "not_reported"
       ]
+    },
+    "manufacturer_product_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "cas_or_composition": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "packaging": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "standard": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "presentation_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "report_tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "test_item",
+          "acceptance_criteria",
+          "reported_result"
+        ],
+        "properties": {
+          "test_item": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptance_criteria": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reported_result": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

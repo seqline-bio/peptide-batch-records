@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { csv, parseRecord, recordUrls, statusAt, validate } from '../scripts/coa-index.mjs';
+import { csv, parseRecord, recordUrls, reportTests, statusAt, testsCsv, validate } from '../scripts/coa-index.mjs';
 
 const schema = JSON.parse(await readFile(new URL('../schema/batch-record.schema.json', import.meta.url), 'utf8'));
 const url = 'https://seqline.bio/coa/example-10mg-lot1';
@@ -80,7 +80,7 @@ const currentFixture = () => fixture('4732.17Da', 'MS molecular weight (this lot
   .replaceAll('<td>', '<td translate="no">')
   .replaceAll('<strong>', '<strong translate="no">')
   .replace('Retest date', 'Expiry date')
-  + '<table><tr><th>Actual content</th><td>9–11 mg</td><td translate="no">10.23mg</td></tr></table>';
+  + '<table><tr><th>Test item</th><th>Acceptance criteria</th><th>Reported result</th></tr><tr><th>Actual content</th><td>9–11 mg</td><td translate="no">10.23mg</td></tr></table>';
 
 test('current report format separates report ID, lot, actual content and expiry', () => {
   const r = parseRecord(currentFixture(), url, date);
@@ -104,4 +104,25 @@ test('expiry and retest states remain distinct, including boundary and dual date
   assert.equal(statusAt('2026-11-15', date, '2027-10-01'), 'retest_due');
   const r = parseRecord(currentFixture(), url, date);
   assert.throws(() => validate([r], schema, '2028-01-01'), /Stale status/);
+});
+
+test('test table preserves exact criteria, units, entities and unprovided criteria', () => {
+  const html = currentFixture().replace('</table>', '<tr><th>Standard</th><td>Corporate Standard</td></tr></table>')
+    + '<table><tr><th>Unrelated</th><td>Not a test</td></tr></table>';
+  const r = parseRecord(html, url, date);
+  assert.deepEqual(r.report_tests, [{ test_item: 'Actual content', acceptance_criteria: '9–11 mg', reported_result: '10.23mg' }]);
+  assert.equal(r.standard, 'Corporate Standard');
+  assert(testsCsv([r]).includes('LOT1,REPORT1-R,Actual content,9–11 mg,10.23mg,Corporate Standard,'));
+  assert(csv([r]).includes('""acceptance_criteria"":""9–11 mg""'));
+  const table = '<table><tr><th>Test item</th><th>Acceptance criteria</th><th>Reported result</th></tr><tr><th>Total bacteria</th><td>&lt; 1 CFU/mg</td><td>Meets standards</td></tr><tr><th>Other</th><td>Not specified</td><td>ND</td></tr></table>';
+  assert.equal(reportTests(table)[0].acceptance_criteria, '< 1 CFU/mg');
+  assert.equal(reportTests(table)[1].acceptance_criteria, 'Not specified');
+});
+
+test('missing, malformed and duplicate test tables fail closed', () => {
+  assert.throws(() => parseRecord(currentFixture().replace('Acceptance criteria', 'Unknown heading'), url, date), /Missing reported-results table/);
+  assert.throws(() => reportTests('<table><tr><th>Test item</th><th>Acceptance criteria</th><th>Reported result</th></tr></table>'), /Empty/);
+  const r = parseRecord(currentFixture(), url, date);
+  assert.throws(() => validate([{...r, report_tests:[{...r.report_tests[0], acceptance_criteria:''}]}], schema, date), /empty or invalid/);
+  assert.throws(() => validate([{...r, report_tests:[...r.report_tests,...r.report_tests]}], schema, date), /Duplicate test item/);
 });

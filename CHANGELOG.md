@@ -1,5 +1,15 @@
 # Changelog
 
+## COA snapshot 2026-12-04
+
+- Exported 61 manufacturer-published records from https://seqline.bio/coa.
+- 0 added; 61 refreshed; 0 removed.
+- Added all 18 website test items per record: 1,098 rows preserving acceptance criteria and lot-specific results in JSON and data/coa-tests.csv.
+- Added execution standard, manufacturer product name, CAS/composition, packaging and presentation revision.
+- Synced revised molecular-weight values, PDF URLs and source dates; updated README examples and field definitions.
+- Extended offline validation and live drift checks to cover the full test tables and both CSV exports.
+- Checked record/PDF HTTP 200 responses; missing measurements remain null.
+
 ## COA snapshot 2026-11-27
 
 - Exported 61 manufacturer-published records from https://seqline.bio/coa.

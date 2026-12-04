@@ -13,20 +13,23 @@ current official COA record.
 - [How to read HPLC and MS](docs/how-to-read-hplc-ms.md): evidence and limitations.
 - [Peptide supplier verification checklist](checklists/peptide-supplier-verification.md): B2B checks before payment.
 - Public batch metadata: [CSV](data/coa-index.csv), [JSON](data/coa-index.json), [record schema](schema/batch-record.schema.json) and [snapshot provenance](data/source-manifest.json).
+- [Complete COA tests and acceptance criteria (CSV)](data/coa-tests.csv): one row per lot and test, including the published standard and result.
 
 ## Selected COA examples
 
-Snapshot updated: 2026-11-27. These three examples illustrate the fields; the downloadable index contains 61 record pages linked in the public library at export time.
+Snapshot updated: 2026-12-04. These three examples illustrate the fields; the downloadable index contains 61 record pages linked in the public library at export time, with 18 test items per record (1,098 test rows).
 
 | Product | Lot / official record | Labeled amount | HPLC peak area | Website mass / reference | Source |
 | --- | --- | --- | --- | --- | --- |
-| Retatrutide | [RT10-SLB261021A](https://seqline.bio/coa/retatrutide-10mg-rt10-slb261021a) | 10 mg | 99.27% | 4732.17 Da | Manufacturer-published record |
+| Retatrutide | [RT10-SLB261021A](https://seqline.bio/coa/retatrutide-10mg-rt10-slb261021a) | 10 mg | 99.27% | 4731.33 Da | Manufacturer-published record |
 | Tirzepatide | [TR10-SLB261023A](https://seqline.bio/coa/tirzepatide-10mg-tr10-slb261023a) | 10 mg | 99.52% | 4813.45 Da | Manufacturer-published record |
-| GHK-Cu | [CU50-SLB261018A](https://seqline.bio/coa/ghk-cu-50mg-cu50-slb261018a) | 50 mg | 99.49% | 340.46 Da | Manufacturer-published record |
+| GHK-Cu | [CU50-SLB261018A](https://seqline.bio/coa/ghk-cu-50mg-cu50-slb261018a) | 50 mg | 99.49% | 401.92 Da | Manufacturer-published record |
 
 Public COA available for each linked record. HPLC peak area percentage is **not net peptide content per vial**. Matching molecular mass alone does **not establish complete structure**. The labeled amount is a specification, not an independently verified fill measurement. Read the linked record and PDF for analytical context.
 
 The current reports present manufacturer-confirmed data. The source states that no chromatogram, spectrum or laboratory signature is supplied with this data. Published actual-content values are transcribed as manufacturer claims, without independent verification of the assay or reporting basis. The website's molecular-weight values are retained as reported; observed m/z is not inferred.
+
+The full test table preserves each published acceptance criterion and lot-specific result, including content limits, residual solvents, heavy metals, microbial limits, endotoxins, pH and identification. Criteria follow the shared manufacturer specification; results are specific to each lot. Values such as ND, Not applicable, Not specified and Meets standards remain verbatim. No additional pass/fail determination is made; ask the manufacturer for its disposition before relying on results outside listed limits.
 
 ## Data scope and maintenance
 

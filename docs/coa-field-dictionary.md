@@ -7,6 +7,12 @@ A certificate of analysis (COA) is a report about an identified sample or batch.
 | `product_name` | Product name as published. Blends may contain multiple components; a name alone does not define composition. |
 | `lot_id` | Manufacturer's batch identifier. Match it to quotation, PI, vial/carton labels, COA and delivery documents. It is not a test date. |
 | `report_number` | Published report identifier, when available. New record JSON-LD uses this as the DigitalDocument identifier; it is distinct from the lot ID. Null for older pages without a separate report number. |
+| `manufacturer_product_name` | Manufacturer's product name as shown in Lot facts, distinct from the public product name where applicable. |
+| `cas_or_composition` | Published CAS or composition text. Preserved as text, including multiple blend components. |
+| `packaging` | Published packaging description, not inferred from the nominal specification. |
+| `standard` | Published execution standard, such as Corporate Standard. This is not a certification claim. |
+| `presentation_revision` | Published presentation revision as text, or null when absent. Not inferred from the PDF filename. |
+| `report_tests` | Ordered array of the full website test table. Each item contains `test_item`, `acceptance_criteria` and `reported_result` as published text. Units, ranges, comparator symbols, ND and qualitative results are preserved. No standards or pass/fail outcomes are invented. Older pages without this table use an empty array; current report-number pages must have a valid table. |
 | `labeled_amount_mg` | Published nominal specification, such as 10 mg. Not an actual fill or peptide-content measurement. Do not convert mL to mg without evidence. |
 | `net_content_mg` | Manufacturer-reported actual content in mg, transcribed only from an explicit Actual content result on the public page. Not calculated from HPLC purity, label amount or content percentage. The assay, sample basis and accuracy are not independently verified; request the method and reporting basis. Null when not published. |
 | `hplc_peak_area_pct` | Reported HPLC peak area purity under the specified method. Detector response and integrated peaks define this result. Not mass fraction, net content, sterility, endotoxin clearance or biological potency. |
@@ -27,7 +33,9 @@ A certificate of analysis (COA) is a report about an identified sample or batch.
 
 ## Representation and missing values
 
-JSON is an array of records conforming individually to [the record schema](../schema/batch-record.schema.json). CSV uses identical fields and record order, with empty cells for missing values. Dates use `YYYY-MM-DD`. Mass is in daltons (Da), amounts in milligrams (mg), purity in percent from 0 to 100, and m/z is a mass-to-charge ratio, not Da.
+JSON is an array of records conforming individually to [the record schema](../schema/batch-record.schema.json). The index CSV uses identical fields and record order, with empty cells for missing values; `report_tests` is serialized as JSON in a quoted CSV cell. The separate [coa-tests.csv](../data/coa-tests.csv) expands each test into one row, with lot ID, report number, criterion, result, execution standard, source URLs and update date. Offline checks enforce parity between both CSV exports and JSON. Dates use `YYYY-MM-DD`. Mass is in daltons (Da), amounts in milligrams (mg), purity in percent from 0 to 100, and m/z is a mass-to-charge ratio, not Da.
+
+Acceptance criteria follow the shared manufacturer specification; reported results are lot-specific. A published Not specified criterion means no criterion was supplied, and Not applicable remains distinct. Neither is converted to a numeric limit. Ask for the manufacturer's disposition before relying on a result outside the listed limits; this export makes no independent acceptance decision.
 
 [Snapshot provenance](../data/source-manifest.json) gives the library URL, snapshot date and count. That date describes the export, not each laboratory measurement. An old snapshot can have stale expiry/retest status: run the local check and refresh before relying on it.
 
