@@ -1,0 +1,9 @@
+{
+  "library_url": "https://seqline.bio/coa",
+  "snapshot_updated": "2026-12-15",
+  "record_count": 61,
+  "manufacturer_lot_count": 61,
+  "historical_archive_count": 0,
+  "test_row_count": 1098,
+  "scope": "Public manufacturer COAs indexed by lot. A published record does not confirm stock or allocate a shipment lot. See the written order terms for the applicable lot and COA timing."
+}
