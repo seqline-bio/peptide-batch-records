@@ -1,0 +1,15 @@
+{
+  "name": "seqline-public-coa-records",
+  "description": "Public manufacturer COA index, field guide and data validation tools from SeqLine Bio.",
+  "homepage": "https://github.com/seqline-bio/peptide-batch-records#readme",
+  "license": "CC0-1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "update": "node scripts/coa-index.mjs update",
+    "check": "node scripts/coa-index.mjs check",
+    "check:live": "node scripts/coa-index.mjs live",
+    "test": "node --test"
+  }
+}
